@@ -1,0 +1,21 @@
+<div class="card fade-in" id="project-{{ project.pk }}" style="cursor:pointer;" onclick="location.href='/projects/{{ project.pk }}/'">
+  <div class="card-header">
+    <span class="card-title">{{ project.name }}</span>
+    <span class="badge badge-blue">{{ project.pole_types.count }} тип. опор</span>
+  </div>
+  <div class="card-body" style="display:flex; align-items:center; justify-content:space-between;">
+    <span style="color:var(--text-muted); font-size:12px;">
+      {% if project.description %}{{ project.description|truncatechars:60 }}{% else %}Без опису{% endif %}
+    </span>
+    <div style="display:flex; gap:8px;" onclick="event.stopPropagation()">
+      <a href="/specification/project/{{ project.pk }}/" class="btn btn-sm btn-secondary">📋 Специфікація</a>
+      <form hx-post="/projects/{{ project.pk }}/delete/"
+            hx-target="#project-{{ project.pk }}"
+            hx-swap="outerHTML"
+            hx-confirm="Видалити проєкт «{{ project.name }}»?">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-danger">✕</button>
+      </form>
+    </div>
+  </div>
+</div>

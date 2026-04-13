@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} — ПЛ Калькулятор{% endblock %}
+{% block nav_projects %}active{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="/projects/">Проєкти</a>
+  <span class="breadcrumb-sep">/</span>
+  <span>{{ project.name }}</span>
+</div>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ project.name }}</h1>
+    {% if project.description %}<p class="page-subtitle">{{ project.description }}</p>{% endif %}
+  </div>
+  <div style="display:flex; gap:10px;">
+    <a href="/specification/project/{{ project.pk }}/" class="btn btn-success">📋 Переглянути специфікацію</a>
+    <button class="btn btn-primary" x-data @click="$dispatch('open-modal')">+ Додати тип опори</button>
+  </div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-value">{{ pole_types.count }}</div>
+    <div class="stat-label">Типів опор</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" style="color:var(--accent2);">
+      {% for pt in pole_types %}{% if forloop.last %}{{ pt.quantity }}{% endif %}{% empty %}0{% endfor %}
+    </div>
+    <div class="stat-label">Всього опор</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Типи опор</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Тип опори</th>
+          <th style="text-align:center;">Кількість</th>
+          <th>Примітки</th>
+          <th style="text-align:center;">Матеріали</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="pole-type-list">
+        {% for pt in pole_types %}
+          {% include "projects/partials/pole_row.html" %}
+        {% empty %}
+          <tr id="empty-row">
+            <td colspan="5" style="text-align:center; color:var(--text-muted); padding:2rem;">
+              Ще немає типів опор
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal -->
+<div x-data="{ open: false }" @open-modal.window="open = true">
+  <div class="modal-overlay" x-show="open" x-cloak @click.self="open = false">
+    <div class="modal fade-in">
+      <p class="modal-title">Додати тип опори</p>
+      <form hx-post="/projects/{{ project.pk }}/pole-types/create/"
+            hx-target="#pole-type-list"
+            hx-swap="beforeend"
+            @htmx:after-request="open = false; $el.reset()">
+        {% csrf_token %}
+        <div class="form-grid" style="margin-bottom: 1.5rem;">
+          <div class="form-grid form-grid-3">
+            <div>
+              <label class="form-label">Тип опори</label>
+              {{ form.name }}
+            </div>
+            <div>
+              <label class="form-label">Кількість</label>
+              {{ form.quantity }}
+            </div>
+            <div>
+              <label class="form-label">Примітки</label>
+              {{ form.notes }}
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:12px; justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" @click="open = false">Скасувати</button>
+          <button type="submit" class="btn btn-primary">Додати</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

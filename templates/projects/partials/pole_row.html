@@ -1,0 +1,23 @@
+<tr id="pole-{{ pt.pk }}" class="fade-in">
+  <td>
+    <span style="font-family:var(--mono); font-weight:600; color:var(--accent);">{{ pt.name }}</span>
+  </td>
+  <td style="text-align:center;">
+    <span class="badge badge-orange">{{ pt.quantity }} шт.</span>
+  </td>
+  <td style="color:var(--text-muted);">{{ pt.notes|default:"—" }}</td>
+  <td style="text-align:center;">
+    <a href="/materials/pole-type/{{ pt.pk }}/" class="btn btn-sm btn-secondary">
+      {{ pt.materials.count }} поз. →
+    </a>
+  </td>
+  <td style="text-align:right;">
+    <form hx-post="/projects/pole-types/{{ pt.pk }}/delete/"
+          hx-target="#pole-{{ pt.pk }}"
+          hx-swap="outerHTML"
+          hx-confirm="Видалити тип опори «{{ pt.name }}»? Всі матеріали також будуть видалені.">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-danger">✕</button>
+    </form>
+  </td>
+</tr>

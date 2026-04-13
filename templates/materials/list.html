@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Матеріали — {{ pt.name }} — ПЛ Калькулятор{% endblock %}
+{% block nav_projects %}active{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="/projects/">Проєкти</a>
+  <span class="breadcrumb-sep">/</span>
+  <a href="/projects/{{ pt.project.pk }}/">{{ pt.project.name }}</a>
+  <span class="breadcrumb-sep">/</span>
+  <span>{{ pt.name }}</span>
+</div>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">
+      Матеріали для
+      <span style="color:var(--accent); font-family:var(--mono);">{{ pt.name }}</span>
+    </h1>
+    <p class="page-subtitle">{{ pt.quantity }} опор · {{ materials.count }} позицій матеріалів</p>
+  </div>
+  <button class="btn btn-primary" x-data @click="$dispatch('open-modal')">+ Додати матеріал</button>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Категорія</th>
+          <th>Марка / Назва</th>
+          <th style="text-align:center;">Од. вим.</th>
+          <th style="text-align:center;">На 1 опору</th>
+          <th style="text-align:center;">Всього</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="material-list">
+        {% for m in materials %}
+          {% include "materials/partials/material_row.html" %}
+        {% empty %}
+          <tr>
+            <td colspan="6" style="text-align:center; color:var(--text-muted); padding:2rem;">
+              Матеріалів ще немає — додайте перший
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal -->
+<div x-data="{ open: false }" @open-modal.window="open = true">
+  <div class="modal-overlay" x-show="open" x-cloak @click.self="open = false">
+    <div class="modal fade-in" style="max-width:600px;">
+      <p class="modal-title">Додати матеріал</p>
+      <form hx-post="/materials/pole-type/{{ pt.pk }}/create/"
+            hx-target="#material-list"
+            hx-swap="beforeend"
+            @htmx:after-request="open = false; $el.reset()">
+        {% csrf_token %}
+        <div class="form-grid" style="margin-bottom:1.5rem;">
+          <div>
+            <label class="form-label">Категорія</label>
+            {{ form.category }}
+          </div>
+          <div class="form-grid form-grid-3">
+            <div style="grid-column: span 2;">
+              <label class="form-label">Марка / Назва</label>
+              {{ form.brand }}
+            </div>
+            <div>
+              <label class="form-label">Од. вим.</label>
+              {{ form.unit }}
+            </div>
+          </div>
+          <div>
+            <label class="form-label">Кількість на 1 опору</label>
+            {{ form.quantity_per_pole }}
+          </div>
+        </div>
+        <div style="display:flex; gap:12px; justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" @click="open = false">Скасувати</button>
+          <button type="submit" class="btn btn-primary">Додати</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

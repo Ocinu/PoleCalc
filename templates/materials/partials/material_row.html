@@ -1,0 +1,22 @@
+<tr id="mat-{{ m.pk }}" class="fade-in">
+  <td>
+    <span class="badge badge-blue">{{ m.category }}</span>
+  </td>
+  <td style="font-weight:600;">{{ m.brand }}</td>
+  <td style="text-align:center; color:var(--text-muted); font-family:var(--mono);">{{ m.unit }}</td>
+  <td style="text-align:center; font-family:var(--mono);">{{ m.quantity_per_pole }}</td>
+  <td style="text-align:center;">
+    <span class="badge badge-orange" style="font-family:var(--mono);">
+      {{ m.total_quantity }}
+    </span>
+  </td>
+  <td style="text-align:right;">
+    <form hx-post="/materials/{{ m.pk }}/delete/"
+          hx-target="#mat-{{ m.pk }}"
+          hx-swap="outerHTML"
+          hx-confirm="Видалити «{{ m.brand }}»?">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-danger">✕</button>
+    </form>
+  </td>
+</tr>

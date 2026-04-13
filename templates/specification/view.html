@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Специфікація — {{ project.name }}{% endblock %}
+{% block nav_projects %}active{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+  <a href="/projects/">Проєкти</a>
+  <span class="breadcrumb-sep">/</span>
+  <a href="/projects/{{ project.pk }}/">{{ project.name }}</a>
+  <span class="breadcrumb-sep">/</span>
+  <span>Специфікація</span>
+</div>
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Специфікація обладнання</h1>
+    <p class="page-subtitle">{{ project.name }} · {{ total_items }} позицій</p>
+  </div>
+  <div style="display:flex; gap:10px;">
+    <a href="/projects/{{ project.pk }}/" class="btn btn-secondary">← До проєкту</a>
+    <a href="/specification/project/{{ project.pk }}/export/" class="btn btn-success">⬇ Завантажити XLSX</a>
+  </div>
+</div>
+
+{% if spec %}
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-value">{{ total_items }}</div>
+      <div class="stat-label">Позицій</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--accent2);">{{ spec|length }}</div>
+      <div class="stat-label">Категорій</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--success);">{{ project.pole_types.count }}</div>
+      <div class="stat-label">Типів опор</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:50px;">№</th>
+            <th>Категорія</th>
+            <th>Марка / Назва</th>
+            <th style="text-align:center;">Од. вим.</th>
+            <th style="text-align:center;">Загальна кількість</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for group in spec %}
+            <tr class="cat-row">
+              <td colspan="5">{{ group.category }}</td>
+            </tr>
+            {% for item in group.items %}
+              <tr>
+                <td style="color:var(--text-muted); font-family:var(--mono); font-size:12px;">
+                  {{ item.pos }}
+                </td>
+                <td style="color:var(--text-muted); font-size:12px;">{{ item.category }}</td>
+                <td style="font-weight:600;">{{ item.brand }}</td>
+                <td style="text-align:center; font-family:var(--mono); color:var(--text-muted);">{{ item.unit }}</td>
+                <td style="text-align:center;">
+                  <span class="badge badge-orange" style="font-family:var(--mono); font-size:13px;">
+                    {{ item.total|floatformat:"-2" }}
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+{% else %}
+  <div class="card">
+    <div class="empty-state">
+      <div class="empty-state-icon">📋</div>
+      <p class="empty-state-text">Специфікація порожня.<br>Додайте типи опор і матеріали до проєкту.</p>
+      <a href="/projects/{{ project.pk }}/" class="btn btn-primary">← До проєкту</a>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
